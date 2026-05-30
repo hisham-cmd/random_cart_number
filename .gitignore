@@ -16,3 +16,4 @@ templates.min.js
 !public/index.html
 *_files/
 
+node_modules
