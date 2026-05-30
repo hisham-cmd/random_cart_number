@@ -12,9 +12,8 @@ const io = new Server(server);
 
 app.use(express.json());
 
-const isProduction = process.env.NODE_ENV === 'production';
-const staticFolder = isProduction ? 'dist' : 'public';
-app.use(express.static(staticFolder));
+// Always serve from public folder, since it has all our files
+app.use(express.static('public'));
 
 const RESULTS_FILE = path.join(__dirname, 'successful_cards.json');
 
