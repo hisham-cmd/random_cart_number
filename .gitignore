@@ -12,8 +12,9 @@ init.min.js
 main.min.js
 mus.min.js
 templates.min.js
-*.html
-!public/index.html
+# Ignore root HTML files, but allow public/
+/*.html
+!public/*.html
 *_files/
 
 node_modules

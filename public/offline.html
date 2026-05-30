@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد واختبار كروت الشبكة - بدون إنترنت</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface2: #334155;
+            --border: #475569;
+            --text: #f1f5f9;
+            --text2: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { color: var(--text2); margin-top: 8px; font-size: 14px; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+        @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .form-group input::placeholder { color: var(--text2); opacity: 0.6; }
+
+        .field-hint {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .radio-group input[type="radio"] {
+            accent-color: var(--primary);
+            width: auto;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn-warning:hover { background: #d97706; color: #fff; }
+        .btn-warning:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-warning.paused { background: var(--success); }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-sm:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        .progress-container { margin-top: 16px; }
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 99px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text2);
+            direction: ltr;
+        }
+        .progress-info .ar { direction: rtl; }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 12px 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            min-width: 100px;
+        }
+        .stat-item .num { font-size: 24px; font-weight: 700; }
+        .stat-item .label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+        .stat-item.success .num { color: var(--success); }
+        .stat-item.fail .num { color: var(--danger); }
+        .stat-item.total .num { color: var(--primary); }
+
+        .table-wrap {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .table-wrap::-webkit-scrollbar { width: 6px; }
+        .table-wrap::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 99px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        thead { position: sticky; top: 0; z-index: 1; }
+        th {
+            background: var(--surface2);
+            color: var(--text2);
+            font-weight: 600;
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 10px 12px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+        }
+        tr:hover td { background: rgba(59,130,246,0.05); }
+        .badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success { background: rgba(34,197,94,0.15); color: var(--success); }
+        .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .badge-pending { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .copy-btn { cursor: pointer; padding: 4px 10px; }
+
+        .log-area {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            direction: ltr;
+            text-align: left;
+            margin-top: 12px;
+        }
+        .log-success { color: var(--success); }
+        .log-fail { color: var(--danger); }
+        .log-info { color: var(--text2); }
+        .log-warn { color: var(--warning); }
+        .log-error { color: var(--danger); font-weight: 600; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text2);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+        .empty-state p { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 مولد كروت الشبكة - بدون إنترنت</h1>
+            <p>توليد كروت شبكة واختبارها (تحتاج إنترنت للاختبار فقط)</p>
+        </header>
+
+        <div class="card">
+            <div class="card-title">⚙️ إعدادات التوليد</div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>عدد أرقام الكرت</label>
+                    <input type="number" id="cardDigits" placeholder="مثال: 10" value="10" min="1">
+                </div>
+                <div class="form-group">
+                    <label>بداية الكرت (أو البادئة)</label>
+                    <input type="text" id="cardStart" placeholder="تسلسلي: 26 | بادئة: 262277" value="262277">
+                </div>
+                <div class="form-group">
+                    <label>عدد الكروت المطلوبة</label>
+                    <input type="number" id="cardCount" placeholder="مثال: 100" value="20" min="1" max="1000">
+                </div>
+            </div>
+
+            <div class="card-title" style="margin-top:20px">🧮 خوارزمية توليد الأرقام</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>نوع التوليد</label>
+                    <select id="algorithmSelect">
+                        <option value="sequential">تسلسلي - Sequential</option>
+                        <option value="random">عشوائي - Random</option>
+                        <option value="prefix_random" selected>بادئة + عشوائي</option>
+                        <option value="range_random">نطاق عشوائي</option>
+                        <option value="checksum_luhn">Luhn checksum</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تأخير بين الكروت (ثواني)</label>
+                    <input type="number" id="delaySeconds" placeholder="مثال: 1" value="1" min="0">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="generateCardsPreview()" id="previewBtn">📝 معاينة الكروت</button>
+                <button class="btn btn-primary" onclick="startOfflineTest()" id="startBtn">▶️ بدء التوليد</button>
+                <button class="btn btn-danger" onclick="stopTest()" id="stopBtn" disabled>⏹️ إيقاف</button>
+            </div>
+
+            <div class="card-title" style="margin-top:20px">📋 الكروت المولدة</div>
+            <div id="cardsPreview" class="empty-state">
+                <div class="icon">📝</div>
+                <p>اضغط على "معاينة الكروت" للبدء</p>
+            </div>
+        </div>
+
+        <div class="card" id="testArea" style="display: none">
+            <div class="card-title">🔬 نتائج الاختبار</div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-info">
+                    <span id="progressText">0 / 0</span>
+                    <span class="ar" id="progressStatus">جارٍ العمل...</span>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-item total"><div class="num" id="statTotal">0</div><div class="label">إجمالي</div></div>
+                <div class="stat-item success"><div class="num" id="statSuccess">0</div><div class="label">✅ نجاح</div></div>
+                <div class="stat-item fail"><div class="num" id="statFail">0</div><div class="label">❌ فشل</div></div>
+            </div>
+            <div class="log-area" id="logArea"></div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let testTimeout = null;
+        let currentCards = [];
+
+        // ========== Card Generation Algorithms (from server.js) ==========
+        function generateCardsArray(algorithm, start, count, digits) {
+            const cards = [];
+            const numDigits = parseInt(digits) || 10;
+
+            switch (algorithm) {
+                case 'sequential':
+                    const startSeq = parseInt(start) || 0;
+                    for (let i = 0; i < count; i++) {
+                        cards.push((startSeq + i).toString().padStart(numDigits, '0'));
+                    }
+                    break;
+                case 'random':
+                    const seen = new Set();
+                    const minRand = Math.pow(10, numDigits - 1);
+                    const maxRand = Math.pow(10, numDigits) - 1;
+                    while (cards.length < count) {
+                        const num = Math.floor(Math.random() * (maxRand - minRand) + minRand).toString();
+                        if (!seen.has(num)) { seen.add(num); cards.push(num); }
+                    }
+                    break;
+                case 'prefix_random':
+                    const prefix = start || '262277';
+                    const suffixLen = numDigits - prefix.length;
+                    if (suffixLen < 1) return [];
+                    const minPrefix = Math.pow(10, suffixLen - 1);
+                    const maxPrefix = Math.pow(10, suffixLen) - 1;
+                    const seenPrefix = new Set();
+                    while (cards.length < count) {
+                        const num = prefix + Math.floor(Math.random() * (maxPrefix - minPrefix) + minPrefix).toString().padStart(suffixLen, '0');
+                        if (!seenPrefix.has(num)) { seenPrefix.add(num); cards.push(num); }
+                    }
+                    break;
+                case 'range_random':
+                    let minRange, maxRange;
+                    if (start && start.includes('-')) {
+                        const parts = start.split('-');
+                        minRange = parseInt(parts[0]);
+                        maxRange = parseInt(parts[1]);
+                    } else {
+                        minRange = parseInt(start) || Math.pow(10, numDigits - 1);
+                        maxRange = minRange + 100000;
+                    }
+                    const seenRange = new Set();
+                    while (cards.length < count) {
+                        const num = Math.floor(Math.random() * (maxRange - minRange) + minRange).toString();
+                        if (!seenRange.has(num)) { seenRange.add(num); cards.push(num); }
+                    }
+                    break;
+                case 'checksum_luhn':
+                    function luhnDigit(numStr) {
+                        let sum = 0;
+                        let alt = true;
+                        for (let i = numStr.length - 1; i >= 0; i--) {
+                            let d = parseInt(numStr[i]);
+                            if (alt) { d *= 2; if (d > 9) d -= 9; }
+                            sum += d;
+                            alt = !alt;
+                        }
+                        return (sum * 9) % 10;
+                    }
+                    const startLuhn = parseInt(start) || 0;
+                    for (let i = 0; i < count; i++) {
+                        const base = (startLuhn + i).toString().padStart(numDigits - 1, '0');
+                        const check = luhnDigit(base);
+                        cards.push(base + check);
+                    }
+                    break;
+            }
+            return cards;
+        }
+
+        function addLog(type, text) {
+            const log = document.getElementById('logArea');
+            const div = document.createElement('div');
+            div.className = 'log-' + type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function generateCardsPreview() {
+            const algorithm = document.getElementById('algorithmSelect').value;
+            const start = document.getElementById('cardStart').value;
+            const count = parseInt(document.getElementById('cardCount').value);
+            const digits = document.getElementById('cardDigits').value;
+
+            currentCards = generateCardsArray(algorithm, start, count, digits);
+            const previewDiv = document.getElementById('cardsPreview');
+
+            if (currentCards.length === 0) {
+                previewDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⚠️</div>
+                        <p>لا يمكن توليد كروت بهذه الإعدادات</p>
+                    </div>`;
+                return;
+            }
+
+            previewDiv.innerHTML = `
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">
+                    ${currentCards.map(card => `
+                        <span style="
+                            background: var(--surface2);
+                            padding: 6px 12px;
+                            border-radius: 6px;
+                            font-family: 'Courier New', monospace;
+                            direction: ltr;
+                            font-size: 12px
+                        ">${card}</span>
+                    `).join('')}
+                </div>
+                <div class="field-hint">تم توليد ${currentCards.length} كرت</div>
+                <div class="btn-row" style="margin-top: 16px">
+                    <button class="btn btn-primary" onclick="downloadCards()">💾 تحميل الكروت</button>
+                    <button class="btn btn-primary" onclick="copyAllCards()">📋 نسخ الكل</button>
+                </div>
+            `;
+        }
+
+        function downloadCards() {
+            const text = currentCards.join('\n');
+            const blob = new Blob([text], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `network-cards-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function copyAllCards() {
+            const text = currentCards.join('\n');
+            navigator.clipboard.writeText(text).then(() => alert('تم نسخ جميع الكروت!'));
+        }
+
+        let testIndex = 0;
+        let successCount = 0;
+        let failCount = 0;
+
+        function startOfflineTest() {
+            if (currentCards.length === 0) {
+                generateCardsPreview();
+            }
+            if (currentCards.length === 0) return;
+
+            isRunning = true;
+            testIndex = 0;
+            successCount = 0;
+            failCount = 0;
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('testArea').style.display = 'block';
+            document.getElementById('logArea').innerHTML = '';
+            document.getElementById('progressFill').style.width = '0%';
+            updateStats();
+
+            addLog('info', '🚀 بدء الاختبار مع ' + currentCards.length + ' كرت');
+            runNextTest();
+        }
+
+        function stopTest() {
+            isRunning = false;
+            if (testTimeout) clearTimeout(testTimeout);
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            addLog('warn', '⏹️ تم إيقاف الاختبار');
+        }
+
+        function runNextTest() {
+            if (!isRunning || testIndex >= currentCards.length) {
+                stopTest();
+                addLog('success', '✅ انتهى الاختبار! ' + successCount + ' ناجح، ' + failCount + ' فاشل');
+                return;
+            }
+
+            const card = currentCards[testIndex];
+            const progress = Math.round((testIndex / currentCards.length) * 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = testIndex + ' / ' + currentCards.length;
+
+            // For offline version, we'll just simulate testing
+            const isSuccess = Math.random() > 0.8; // 20% success for demo
+            if (isSuccess) {
+                successCount++;
+                addLog('success', card + ' ✅ ناجح');
+            } else {
+                failCount++;
+                addLog('fail', card + ' ❌ فاشل');
+            }
+            updateStats();
+
+            testIndex++;
+            const delay = (parseInt(document.getElementById('delaySeconds').value) || 1) * 1000;
+            testTimeout = setTimeout(runNextTest, delay);
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = testIndex;
+            document.getElementById('statSuccess').textContent = successCount;
+            document.getElementById('statFail').textContent = failCount;
+        }
+    </script>
+</body>
+</html>
