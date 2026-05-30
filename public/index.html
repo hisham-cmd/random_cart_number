@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولد واختبار كروت الشبكة</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --border: #475569;
+      --text: #f1f5f9;
+      --text2: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+    }
+    header h1 {
+      font-size: 28px;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { color: var(--text2); margin-top: 8px; font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    .form-group input::placeholder { color: var(--text2); opacity: 0.6; }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .radio-group input[type="radio"] {
+      accent-color: var(--primary);
+      width: auto;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn {
+      padding: 12px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-warning:hover { background: #d97706; color: #fff; }
+    .btn-warning:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-warning.paused { background: var(--success); }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-sm:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Progress */
+    .progress-container { margin-top: 16px; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text2);
+      direction: ltr;
+    }
+    .progress-info .ar { direction: rtl; }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 12px 20px;
+      background: var(--bg);
+      border-radius: 8px;
+      min-width: 100px;
+    }
+    .stat-item .num { font-size: 24px; font-weight: 700; }
+    .stat-item .label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .stat-item.success .num { color: var(--success); }
+    .stat-item.fail .num { color: var(--danger); }
+    .stat-item.total .num { color: var(--primary); }
+
+    /* Table */
+    .table-wrap {
+      max-height: 400px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .table-wrap::-webkit-scrollbar { width: 6px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 99px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead { position: sticky; top: 0; z-index: 1; }
+    th {
+      background: var(--surface2);
+      color: var(--text2);
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 10px 12px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    tr:hover td { background: rgba(59,130,246,0.05); }
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-success { background: rgba(34,197,94,0.15); color: var(--success); }
+    .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    .copy-btn { cursor: pointer; padding: 4px 10px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--success);
+      border-radius: 10px;
+      padding: 14px 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: slideIn 0.3s ease;
+      pointer-events: auto;
+      max-width: 400px;
+      text-align: center;
+    }
+    .toast.error { border-color: var(--danger); }
+    .toast .toast-title { font-weight: 600; font-size: 14px; }
+    .toast .toast-sub { font-size: 12px; color: var(--text2); margin-top: 4px; direction: ltr; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; transform: translateY(-20px); }
+    }
+
+    /* Saved cards */
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .saved-chip {
+      background: var(--bg);
+      border: 1px solid var(--success);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Courier New', monospace;
+    }
+    .saved-chip .del {
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0.6;
+    }
+    .saved-chip .del:hover { opacity: 1; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text2);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .empty-state p { font-size: 14px; }
+
+    .log-area {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+      margin-top: 12px;
+    }
+    .log-area .log-success { color: var(--success); }
+    .log-area .log-fail { color: var(--danger); }
+    .log-area .log-info { color: var(--text2); }
+    .log-area .log-warn { color: var(--warning); }
+    .log-area .log-error { color: var(--danger); font-weight: 600; }
+
+    .detect-btn {
+      background: none;
+      border: 1px dashed var(--border);
+      color: var(--text2);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .detect-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text2);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--surface2); color: var(--text); font-weight: 600; }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+      100% { content: ''; }
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ========== Dev Tools ========== */
+    .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .dev-grid { grid-template-columns: 1fr; } }
+
+    .dev-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .dev-panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .dev-collapse { margin-top: 8px; }
+    .dev-collapse-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; background: var(--surface2); border-radius: 6px;
+      cursor: pointer; font-size: 12px; color: var(--text2);
+      user-select: none;
+    }
+    .dev-collapse-header:hover { color: var(--text); }
+    .dev-collapse-body { padding: 12px; display: none; }
+    .dev-collapse-body.open { display: block; }
+
+    .url-preview {
+      background: #0a0a1a; border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px; margin-top: 10px; font-size: 11px; direction: ltr; text-align: left;
+    }
+    .url-label { color: var(--text2); font-size: 10px; margin-bottom: 4px; direction: rtl; }
+    .url-text {
+      color: var(--primary); word-break: break-all; font-family: 'Courier New', monospace;
+      font-size: 11px; line-height: 1.5;
+    }
+    .url-params { color: var(--success); font-size: 10px; margin-top: 2px; word-break: break-all; }
+
+    .resp-summary {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: #0a0a1a; border-radius: 6px; padding: 10px; margin-bottom: 10px;
+    }
+    .resp-summary-item { text-align: center; font-size: 11px; }
+    .resp-summary-item span:first-child { display: block; color: var(--text2); font-size: 10px; margin-bottom: 2px; }
+    .resp-summary-item span:last-child { font-weight: 600; font-size: 13px; }
+
+    .resp-tabs {
+      display: flex; gap: 2px; margin-bottom: 8px;
+      background: var(--surface2); border-radius: 6px; padding: 2px;
+    }
+    .resp-tab {
+      flex: 1; padding: 6px 8px; border: none; border-radius: 4px;
+      background: transparent; color: var(--text2); cursor: pointer;
+      font-size: 11px; font-family: inherit; transition: all 0.2s;
+    }
+    .resp-tab.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .resp-tab:hover:not(.active) { color: var(--text); }
+    .resp-tab-content { display: none; }
+    .resp-tab-content.active { display: block; }
+
+    .headers-table { font-size: 11px; direction: ltr; text-align: left; }
+    .headers-table .hrow {
+      display: flex; border-bottom: 1px solid var(--border); padding: 4px 8px;
+    }
+    .headers-table .hrow .hkey {
+      width: 200px; color: var(--primary); font-weight: 500; flex-shrink: 0;
+    }
+    .headers-table .hrow .hval { color: var(--text); word-break: break-all; }
+
+    .card-preview {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;
+      max-height: 200px; overflow-y: auto;
+    }
+    .card-preview .pcard {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; padding: 3px 8px; font-size: 11px;
+      font-family: 'Courier New', monospace; direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌐 مولد واختبار كروت الشبكة</h1>
+      <p>توليد كروت شبكة وهمية واختبارها على بوابة الدخول</p>
+    </header>
+
+    <div class="card">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="generator">توليد واختبار</button>
+        <button class="tab-btn" data-tab="dev">🧪 التطوير</button>
+        <button class="tab-btn" data-tab="saved">الكروت المحفوظة</button>
+      </div>
+
+      <div class="tab-content active" id="tab-generator">
+        <div class="card-title">⚙️ إعدادات التوليد</div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>عدد أرقام الكرت</label>
+            <input type="number" id="cardDigits" placeholder="مثال: 10" value="10" min="1">
+          </div>
+          <div class="form-group">
+            <label>بداية الكرت (أو البادئة)</label>
+            <input type="text" id="cardStart" placeholder="تسلسلي: 26 | بادئة: 262277 | نطاق: 2622770000-2622779999" value="26">
+            <div class="field-hint" id="startHint">حسب خوارزمية التوليد المختارة</div>
+          </div>
+          <div class="form-group">
+            <label>عدد الكروت المطلوبة</label>
+            <input type="number" id="cardCount" placeholder="مثال: 1000" value="1000" min="1" max="10000">
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:20px">🔐 إعدادات تسجيل الدخول</div>
+        <div class="form-group">
+          <label>طريقة الإرسال</label>
+          <div class="radio-group">
+            <label><input type="radio" name="methodType" value="get" checked> GET (query parameters)</label>
+            <label><input type="radio" name="methodType" value="post"> POST (نموذج HTML)</label>
+          </div>
+          <div class="field-hint">GET: يضيف البيانات كمعاملات في الرابط. POST: يرسل كنموذج HTML</div>
+        </div>
+        <div class="form-group">
+          <label>رابط تسجيل الدخول</label>
+          <div style="display:flex; gap:8px">
+            <input type="url" id="loginUrl" value="http://www.h.net/login" placeholder="https://example.com/login" style="flex:1" dir="ltr">
+            <button class="detect-btn" onclick="detectForm()" id="detectBtn">🔍 كشف النموذج</button>
+            <button class="detect-btn" onclick="testConnection()" id="testConBtn" style="border-color:var(--success)">📡 اختبار الاتصال</button>
+          </div>
+          <div class="field-hint" id="detectStatus">اضغط على "كشف النموذج" لتحليل الصفحة، أو "اختبار الاتصال" للتحقق من الوصول</div>
+        </div>
+        <div class="grid-2" id="fieldsContainer">
+          <div class="form-group" id="usernameGroup">
+            <label>حقل اسم المستخدم</label>
+            <input type="text" id="usernameField" placeholder="user أو email" dir="ltr">
+            <div class="field-hint" id="usernameHint">سيتم الكشف تلقائياً</div>
+          </div>
+          <div class="form-group" id="passwordGroup">
+            <label>حقل كلمة المرور</label>
+            <input type="text" id="passwordField" placeholder="password أو pass" dir="ltr">
+            <div class="field-hint" id="passwordHint">سيتم الكشف تلقائياً</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>استخدام الكرت كـ</label>
+          <div class="radio-group">
+            <label><input type="radio" name="cardAs" value="both"> اسم مستخدم + كلمة مرور</label>
+            <label><input type="radio" name="cardAs" value="username"> اسم مستخدم فقط</label>
+            <label><input type="radio" name="cardAs" value="password" checked> كلمة مرور فقط</label>
+          </div>
+        </div>
+        <div class="form-group" id="defaultUsernameGroup" style="display:none">
+          <label>اسم المستخدم الافتراضي (عند استخدام الكرت ككلمة مرور فقط)</label>
+          <input type="text" id="defaultUsername" placeholder="اترك فارغاً إذا الكرت هو اسم المستخدم" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label>نص نجاح مخصص (اختياري - للتحقق من الاستجابة)</label>
+          <input type="text" id="successText" placeholder="مثال: مرحباً, Welcome, Dashboard..." dir="ltr">
+          <div class="field-hint">إذا ترك فارغاً، سيتم الكشف تلقائياً</div>
+        </div>
+
+        <div class="card-title" style="margin-top:20px">🧮 خوارزمية توليد الأرقام</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>نوع التوليد</label>
+            <select id="algorithmSelect">
+              <option value="sequential">تسلسلي - Sequential (start, start+1, ...)</option>
+              <option value="random">عشوائي - Random (أرقام عشوائية بالكامل)</option>
+              <option value="prefix_random" selected>بادئة + عشوائي (مثل 262277XXXX)</option>
+              <option value="range_random">نطاق عشوائي - Random Range (min-max)</option>
+              <option value="checksum_luhn">Luhn checksum (آخر رقم تدقيق)</option>
+            </select>
+          </div>
+          <div class="form-group" id="extraParamsGroup">
+            <label>معاملات إضافية (extra GET params)</label>
+            <input type="text" id="extraParams" value="var=callBack&domain=1024K/2048K_Uon" placeholder="var=callBack&domain=..." dir="ltr">
+            <div class="field-hint">تضاف تلقائياً لرابط تسجيل الدخول</div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:20px">⏱ إعدادات التكرار والذكاء</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>التأخير بين المحاولات</label>
+            <select id="delaySelect">
+              <option value="5000" selected>٥ ثوانٍ</option>
+              <option value="10000">١٠ ثوانٍ</option>
+              <option value="30000">٣٠ ثانية (نصف دقيقة)</option>
+              <option value="60000">٦٠ ثانية (دقيقة)</option>
+              <option value="custom">تخصيص</option>
+            </select>
+          </div>
+          <div class="form-group" id="customDelayGroup" style="display:none">
+            <label>تأخير مخصص (بالثواني)</label>
+            <input type="number" id="customDelay" value="45" min="5" max="600">
+          </div>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:12px;color:var(--text2);margin-top:8px">
+          🧠 <strong>الوضع الذكي:</strong> يتحقق من اتصال الجهاز بالشبكة قبل كل محاولة، ويعيد المحاولة تلقائياً عند فقدان الاتصال، ويضبط التأخير حسب استجابة الخادم
+        </div>
+
+        <div class="form-group">
+          <label>رابط تسجيل الخروج (auto-logout بعد كل نجاح)</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="logoutUrl" value="http://www.h.net/logout?erase-cookie=yes&var=callBack" placeholder="اترك فارغاً لتعطيل الميزة" dir="ltr" style="flex:1">
+            <span class="field-hint" style="white-space:nowrap;align-self:center">🚪 يسجل خروج بعد كل كرت صالح</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="startTest()" id="startBtn">▶ بدء التوليد والاختبار</button>
+          <button class="btn btn-warning" onclick="pauseTest()" id="pauseBtn" disabled>⏸ إيقاف مؤقت</button>
+          <button class="btn btn-danger" onclick="abortTest()" id="abortBtn" disabled>■ إلغاء</button>
+        </div>
+
+        <div class="progress-container" id="progressContainer" style="display:none">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-info">
+            <span id="progressText">0 / 0</span>
+            <span class="ar" id="progressStatus">جارٍ العمل...</span>
+          </div>
+        </div>
+
+        <div class="stats" id="statsContainer" style="display:none">
+          <div class="stat-item total">
+            <div class="num" id="statTotal">0</div>
+            <div class="label">إجمالي</div>
+          </div>
+          <div class="stat-item success">
+            <div class="num" id="statSuccess">0</div>
+            <div class="label">✅ نجاح</div>
+          </div>
+          <div class="stat-item fail">
+            <div class="num" id="statFail">0</div>
+            <div class="label">❌ فشل</div>
+          </div>
+        </div>
+
+        <div class="log-area" id="logArea">
+          <div class="log-info">// في انتظار بدء التوليد...</div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <span style="font-size:14px; font-weight:600">📋 النتائج التفصيلية</span>
+            <span id="resultsCount" style="font-size:12px; color:var(--text2)">0 كرت</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:35px">#</th>
+                  <th>الكود</th>
+                  <th style="width:80px">الحالة</th>
+                  <th style="width:200px">رد الخادم</th>
+                  <th style="width:60px">الوقت</th>
+                  <th style="width:35px;cursor:pointer" onclick="toggleRawCol()" title="إظهار/إخفاء الرد الخام">📄</th>
+                  <th style="width:50px">نسخ</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyResults">
+            <div class="icon">📭</div>
+            <p>لم يتم توليد أي كروت بعد</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-dev">
+        <div class="card-title">🧪 بيئة التطوير والاختبار اليدوي</div>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:16px">اختبر كرت واحد يدوياً مع تحليل كامل للاستجابة، وشاهد الرد الخام والهيدرز والتوقيت</p>
+
+        <div class="dev-grid">
+          <!-- Request Builder -->
+          <div class="dev-panel">
+            <div class="dev-panel-title">📤 منشئ الطلب (Request Builder)</div>
+
+            <div class="form-group">
+              <label>رقم الكرت للاختبار اليدوي</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="devCard" value="2622771969" placeholder="أدخل رقم الكرت" dir="ltr" style="flex:1;font-family:'Courier New',monospace">
+                <button class="btn btn-primary" id="devSendBtn" onclick="sendManualTest()" style="padding:10px 24px;white-space:nowrap">▶ إرسال</button>
+              </div>
+            </div>
+
+            <div class="dev-collapse">
+              <div class="dev-collapse-header" onclick="toggleDevAdvanced()">
+                <span>⚙️ إعدادات متقدمة</span>
+                <span id="devAdvancedArrow">▾</span>
+              </div>
+              <div id="devAdvancedBody" class="dev-collapse-body">
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label>متابعة إعادة التوجيه</label>
+                    <select id="devFollowRedirect" style="font-size:12px">
+                      <option value="false">لا (maxRedirects: 0)</option>
+                      <option value="true">نعم (maxRedirects: 5)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>مهلة الطلب (ms)</label>
+                    <input type="number" id="devTimeout" value="15000" min="1000" max="120000" dir="ltr">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>هيدرز مخصصة (سطر لكل Header)</label>
+                  <textarea id="devHeaders" rows="2" placeholder="X-Custom: value&#10;Authorization: Bearer ..." dir="ltr" style="font-size:11px;font-family:'Courier New',monospace"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="url-preview" id="devUrlPreview">
+              <div class="url-label">🔗 رابط الطلب الكامل:</div>
+              <div class="url-text" id="devUrlText">http://www.h.net/login?username=2622771969&password=&var=callBack&domain=...</div>
+              <div class="url-label" style="margin-top:6px">📡 معلمات الإرسال:</div>
+              <div class="url-params" id="devParamsText">username=2622771969 | password= | var=callBack | domain=1024K/2048K_Uon</div>
+            </div>
+          </div>
+
+          <!-- Response Inspector -->
+          <div class="dev-panel" id="devResponsePanel" style="display:none">
+            <div class="dev-panel-title">📬 فاحص الاستجابة (Response Inspector)</div>
+
+            <div class="resp-summary" id="devRespSummary">
+              <div class="resp-summary-item"><span>الحالة</span><span id="devRespStatus">-</span></div>
+              <div class="resp-summary-item"><span>الوقت</span><span id="devRespTime">-</span></div>
+              <div class="resp-summary-item"><span>الحجم</span><span id="devRespSize">-</span></div>
+              <div class="resp-summary-item"><span>النوع</span><span id="devRespType">-</span></div>
+              <div class="resp-summary-item" id="devRespResult" style="grid-column:1/-1;text-align:center;font-size:14px;font-weight:600">-</div>
+            </div>
+
+            <div class="resp-tabs" id="devRespTabs">
+              <button class="resp-tab active" onclick="switchRespTab(this,'raw')">الرد الخام</button>
+              <button class="resp-tab" onclick="switchRespTab(this,'analysis')">🔍 التحليل</button>
+              <button class="resp-tab" onclick="switchRespTab(this,'headers')">الهيدرز</button>
+              <button class="resp-tab" onclick="switchRespTab(this,'url')">الرابط</button>
+            </div>
+
+            <div class="resp-tab-content active" id="devTabRaw">
+              <div style="display:flex;gap:8px;margin-bottom:8px">
+                <button class="btn-sm" onclick="copyDevRaw()">📋 نسخ</button>
+                <button class="btn-sm" onclick="downloadDevRaw()">💾 تحميل</button>
+                <span id="devRawInfo" style="font-size:11px;color:var(--text2);align-self:center"></span>
+              </div>
+              <div id="devRawBody" style="background:#111;border-radius:6px;padding:12px;max-height:350px;overflow:auto;font-size:11px;font-family:'Courier New',monospace;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all"></div>
+            </div>
+
+            <div class="resp-tab-content" id="devTabAnalysis">
+              <div id="devAnalysisBody" style="font-size:12px;line-height:1.7"></div>
+            </div>
+
+            <div class="resp-tab-content" id="devTabHeaders">
+              <div style="font-size:12px;font-weight:600;margin-bottom:6px;color:var(--text2)">استجابة الخادم (Response Headers):</div>
+              <div class="headers-table" id="devRespHeaders"></div>
+              <div style="font-size:12px;font-weight:600;margin:12px 0 6px;color:var(--text2)">رابط إعادة التوجيه:</div>
+              <div id="devRedirectUrl" style="font-size:11px;color:var(--primary);direction:ltr;text-align:left;word-break:break-all"></div>
+            </div>
+
+            <div class="resp-tab-content" id="devTabUrl">
+              <div style="font-size:12px;line-height:1.8" id="devUrlDetails"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Algorithm Preview -->
+        <div class="dev-panel" style="margin-top:16px">
+          <div class="dev-panel-title">🔢 معاينة الأرقام المولدة (Algorithm Preview)</div>
+          <div class="grid-2" style="align-items:end">
+            <div class="form-group" style="margin-bottom:0">
+              <label>الخوارزمية</label>
+              <select id="devAlgoSelect" onchange="previewCards()">
+                <option value="sequential">تسلسلي</option>
+                <option value="random">عشوائي</option>
+                <option value="prefix_random" selected>بادئة + عشوائي</option>
+                <option value="range_random">نطاق عشوائي</option>
+                <option value="checksum_luhn">Luhn checksum</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label>قيمة البداية / البادئة</label>
+              <input type="text" id="devAlgoStart" value="262277" dir="ltr" oninput="previewCards()">
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text2)" id="devAlgoCount">جاري المعاينة...</div>
+          <div class="card-preview" id="devCardPreview"></div>
+        </div>
+
+        <!-- Request History -->
+        <div class="dev-panel" style="margin-top:16px">
+          <div class="dev-panel-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>📋 سجل الطلبات اليدوية (Request History)</span>
+            <button class="btn-sm" onclick="clearDevHistory()" style="color:var(--danger)">مسح الكل</button>
+          </div>
+          <div class="table-wrap" style="max-height:200px">
+            <table>
+              <thead><tr>
+                <th style="width:35px">#</th>
+                <th>الكود</th>
+                <th style="width:70px">الحالة</th>
+                <th style="width:50px">HTTP</th>
+                <th style="width:160px">الرسالة</th>
+                <th style="width:50px">الوقت</th>
+                <th style="width:50px">عرض</th>
+              </tr></thead>
+              <tbody id="devHistoryBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="devHistoryEmpty">
+            <div class="icon">📭</div>
+            <p>لم يتم إجراء أي اختبار يدوي بعد</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-saved">
+        <div class="card-title">💾 الكروت التي تم تسجيل دخولها بنجاح</div>
+        <p style="color:var(--text2); font-size:13px; margin-bottom:12px">
+          هذه الكروت محفوظة بشكل تلقائي ويمكنك العودة إليها في أي وقت
+        </p>
+        <div id="savedCardsContainer">
+          <div class="empty-state">
+            <div class="icon">💾</div>
+            <p>لا توجد كروت محفوظة بعد</p>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px">
+          <button class="btn btn-sm" onclick="exportSaved()">📥 تصدير الكل</button>
+          <button class="btn btn-sm" onclick="copyAllSaved()">📋 نسخ الكل</button>
+          <button class="btn btn-sm" onclick="refreshSaved()">🔄 تحديث</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let isRunning = false;
+    let currentResults = [];
+
+    socket.on('form-detected', (data) => {
+      const detectBtn = document.getElementById('detectBtn');
+      detectBtn.disabled = false;
+      detectBtn.innerHTML = '🔍 كشف النموذج';
+
+      const status = document.getElementById('detectStatus');
+      if (data.error) {
+        status.innerHTML = `❌ خطأ: ${data.error}`;
+        return;
+      }
+      if (data.usernameField || data.passwordField) {
+        if (data.usernameField) {
+          document.getElementById('usernameField').value = data.usernameField;
+          document.getElementById('usernameHint').textContent = `✅ تم الكشف: ${data.usernameField}`;
+          document.getElementById('usernameHint').style.color = '#22c55e';
+        }
+        if (data.passwordField) {
+          document.getElementById('passwordField').value = data.passwordField;
+          document.getElementById('passwordHint').textContent = `✅ تم الكشف: ${data.passwordField}`;
+          document.getElementById('passwordHint').style.color = '#22c55e';
+        }
+        status.innerHTML = `✅ تم كشف ${data.forms.length} نموذج - ${data.possibleUsernameFields.length} حقل مستخدم، ${data.possiblePasswordFields.length} حقل كلمة مرور`;
+      } else {
+        status.innerHTML = '⚠️ لم يتم العثور على حقول متطابقة - يرجى إدخال أسماء الحقول يدوياً';
+      }
+    });
+
+    socket.on('network-status', (data) => {
+      if (data.connected) {
+        addLog('log-success', `📶 الشبكة متصلة (ping: ${data.ping}ms)`);
+      } else {
+        addLog('log-error', `📶 الشبكة غير متصلة: ${data.error}`);
+      }
+    });
+
+    socket.on('log', (data) => {
+      const cls = data.type === 'success' ? 'log-success' : data.type === 'error' ? 'log-fail' : data.type === 'warn' ? 'log-warn' : 'log-info';
+      addLog(cls, data.text);
+    });
+
+    socket.on('card-result', (entry) => {
+      addResultRow(entry);
+      if (entry.skipped) {
+        addLog('log-fail', `[${entry.time}] ⏭ تخطي ${entry.card} - ${entry.error || 'غير متصل'}`);
+      } else if (entry.message) {
+        addLog(entry.success ? 'log-success' : 'log-fail',
+          `[${entry.time}] ${entry.card} - ${entry.success ? '✅' : '❌'} ${entry.message.substring(0, 80)}`);
+      } else {
+        addLog(entry.success ? 'log-success' : 'log-fail',
+          `[${entry.time}] ${entry.card} - ${entry.success ? '✅ نجاح' : '❌ فشل'}`);
+      }
+      if (entry.success) {
+        showToast(`✅ تم تسجيل الدخول بنجاح`, `الكود: ${entry.card}${entry.message ? ' - ' + entry.message.substring(0, 50) : ''}`);
+      }
+    });
+
+    socket.on('progress', (data) => {
+      const pct = Math.round((data.current / data.total) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = `${data.current} / ${data.total}`;
+      document.getElementById('statTotal').textContent = data.total;
+      document.getElementById('statSuccess').textContent = data.successCount;
+      document.getElementById('statFail').textContent = data.failCount;
+    });
+
+    socket.on('test-complete', (data) => {
+      isRunning = false;
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('pauseBtn').disabled = true;
+      document.getElementById('pauseBtn').innerHTML = '⏸ إيقاف مؤقت';
+      document.getElementById('pauseBtn').classList.remove('paused');
+      document.getElementById('pauseBtn').style.background = '';
+      document.getElementById('abortBtn').disabled = true;
+      document.getElementById('progressStatus').textContent = '✅ اكتمل!';
+      document.getElementById('statTotal').textContent = data.totalCards;
+      document.getElementById('statSuccess').textContent = data.successCount;
+      document.getElementById('statFail').textContent = data.failCount;
+      addLog('log-info', `═══════════════════════════════════`);
+      addLog('log-success', `✅ اكتمل التوليد: ${data.successCount} نجاح / ${data.failCount} فشل من أصل ${data.totalCards}`);
+      if (data.successCount > 0) {
+        showToast(`🏆 تم العثور على ${data.successCount} كرت صالح!`, 'تم الحفظ تلقائياً في الكروت المحفوظة');
+      }
+    });
+
+    socket.on('saved-cards', (cards) => {
+      renderSavedCards(cards);
+    });
+
+    function testConnection() {
+      const url = document.getElementById('loginUrl').value.trim();
+      if (!url) { showToast('⚠️ خطأ', 'يرجى إدخال رابط صفحة الدخول أولاً', true); return; }
+      const btn = document.getElementById('testConBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      addLog('log-info', `📡 فحص الاتصال بـ ${url}...`);
+      socket.emit('check-network', { url });
+      socket.once('network-status', (data) => {
+        btn.disabled = false;
+        btn.innerHTML = '📡 اختبار الاتصال';
+        if (data.connected) {
+          addLog('log-success', `✅ متصل (ping: ${data.ping}ms، الحالة: ${data.status})`);
+          showToast('✅ متصل بالشبكة', `زمن الاستجابة: ${data.ping}ms`);
+          document.getElementById('detectStatus').innerHTML = `✅ متصل - ${data.ping}ms (${data.status})`;
+        } else {
+          addLog('log-error', `❌ غير متصل: ${data.error}`);
+          showToast('❌ فشل الاتصال', data.error, true);
+          document.getElementById('detectStatus').innerHTML = `❌ غير متصل: ${data.error}`;
+        }
+      });
+    }
+
+    function detectForm() {
+      const url = document.getElementById('loginUrl').value.trim();
+      if (!url) {
+        document.getElementById('detectStatus').innerHTML = '⚠️ يرجى إدخال رابط صفحة تسجيل الدخول أولاً';
+        return;
+      }
+      const btn = document.getElementById('detectBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> جاري الكشف...';
+      document.getElementById('detectStatus').innerHTML = '🔄 جاري تحليل الصفحة...';
+      socket.emit('detect-form', { url });
+    }
+
+    function startTest() {
+      const url = document.getElementById('loginUrl').value.trim();
+      const start = document.getElementById('cardStart').value.trim();
+      const count = parseInt(document.getElementById('cardCount').value);
+      const digits = document.getElementById('cardDigits').value.trim();
+      const usernameField = document.getElementById('usernameField').value.trim();
+      const passwordField = document.getElementById('passwordField').value.trim();
+      const cardAs = document.querySelector('input[name="cardAs"]:checked').value;
+      const successText = document.getElementById('successText').value.trim();
+      const algorithm = document.getElementById('algorithmSelect').value;
+      const extraParams = document.getElementById('extraParams').value.trim();
+      const useGetMethod = document.querySelector('input[name="methodType"]:checked').value === 'get';
+      const logoutUrl = document.getElementById('logoutUrl').value.trim();
+      const defaultUsername = document.getElementById('defaultUsername').value.trim();
+
+      const delaySelect = document.getElementById('delaySelect').value;
+      const delayMs = delaySelect === 'custom'
+        ? (parseInt(document.getElementById('customDelay').value) || 30) * 1000
+        : parseInt(delaySelect);
+
+      if (!url) { showToast('⚠️ خطأ', 'يرجى إدخال رابط صفحة تسجيل الدخول', true); return; }
+      if (!count || count < 1) { showToast('⚠️ خطأ', 'يرجى إدخال عدد كروت صحيح', true); return; }
+
+      isRunning = true;
+      currentResults = [];
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('pauseBtn').disabled = false;
+      document.getElementById('pauseBtn').innerHTML = '⏸ إيقاف مؤقت';
+      document.getElementById('pauseBtn').classList.remove('paused');
+      document.getElementById('pauseBtn').style.background = '';
+      document.getElementById('abortBtn').disabled = false;
+      document.getElementById('emptyResults').style.display = 'none';
+      document.getElementById('resultsBody').innerHTML = '';
+      document.getElementById('resultsCount').textContent = '0 كرت';
+      document.getElementById('progressContainer').style.display = 'block';
+      document.getElementById('statsContainer').style.display = 'flex';
+      document.getElementById('logArea').innerHTML = '';
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('progressStatus').textContent = '🔄 جاري التوليد والاختبار...';
+      document.getElementById('statTotal').textContent = count;
+      document.getElementById('statSuccess').textContent = '0';
+      document.getElementById('statFail').textContent = '0';
+
+      const algoNames = { sequential: 'تسلسلي', random: 'عشوائي', prefix_random: 'بادئة+عشوائي', range_random: 'نطاق عشوائي', checksum_luhn: 'Luhn' };
+      addLog('log-info', `🚀 ${count} كرت، خوارزمية: ${algoNames[algorithm] || algorithm}${start ? '، بداية: ' + start : ''}`);
+      addLog('log-info', `🔗 ${url}`);
+      addLog('log-info', `────────────────────────────────────`);
+
+      socket.emit('start-test', { url, start, count, digits, usernameField, passwordField, cardAs, successText, delayMs, algorithm, extraParams, useGetMethod, logoutUrl, defaultUsername });
+    }
+
+    function pauseTest() {
+      const btn = document.getElementById('pauseBtn');
+      if (btn.classList.contains('paused')) {
+        // Resume
+        socket.emit('resume-test');
+        btn.innerHTML = '⏸ إيقاف مؤقت';
+        btn.classList.remove('paused');
+        btn.style.background = '';
+        addLog('log-info', '▶️ تم استئناف التوليد');
+        document.getElementById('progressStatus').textContent = '🔄 جاري التوليد...';
+      } else {
+        // Pause
+        socket.emit('pause-test');
+        btn.innerHTML = '▶️ استئناف';
+        btn.classList.add('paused');
+        btn.style.background = 'var(--success)';
+        addLog('log-warn', '⏸ تم إيقاف التوليد مؤقتاً');
+        document.getElementById('progressStatus').textContent = '⏸ متوقف مؤقتاً';
+      }
+    }
+
+    function abortTest() {
+      if (!isRunning) return;
+      socket.emit('abort-test');
+      isRunning = false;
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('pauseBtn').disabled = true;
+      document.getElementById('abortBtn').disabled = true;
+      document.getElementById('progressStatus').textContent = '⛔ تم الإلغاء';
+      addLog('log-fail', '⛔ تم إلغاء التوليد بواسطة المستخدم');
+    }
+
+    let showRawCol = false;
+    let rawModalData = {};
+    function toggleRawCol() { showRawCol = !showRawCol; document.querySelectorAll('.raw-cell').forEach(c => c.style.display = showRawCol ? '' : 'none'); }
+
+    function addResultRow(entry) {
+      const tbody = document.getElementById('resultsBody');
+      const tr = document.createElement('tr');
+      const raw = entry.rawResponse;
+      const hasRaw = raw && raw.body;
+      const rawTitle = hasRaw ? `HTTP ${raw.status} | ${raw.contentType || ''}` : '';
+      const rawId = 'raw_' + entry.index + '_' + Date.now();
+
+      if (hasRaw) rawModalData[rawId] = raw;
+
+      if (entry.skipped) {
+        tr.innerHTML = [
+          '<td style="font-size:11px">' + entry.index + '</td>',
+          '<td style="font-family:Courier New,monospace;direction:ltr;font-size:12px">' + escHtml(entry.card) + '</td>',
+          '<td><span class="badge badge-danger">⏭ تخطي</span></td>',
+          '<td style="font-size:11px;color:var(--text2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escAttr(entry.error||'') + '">' + escHtml(entry.error||'-') + '</td>',
+          '<td style="font-size:11px">' + entry.time + '</td>',
+          '<td class="raw-cell" style="display:none;font-size:10px">-</td>',
+          '<td>-</td>'
+        ].join('');
+      } else {
+        const msg = entry.message || (entry.success ? 'تم بنجاح' : 'فشل') + (entry.reason ? ' (' + entry.reason + ')' : '');
+        tr.innerHTML = [
+          '<td style="font-size:11px">' + entry.index + '</td>',
+          '<td style="font-family:Courier New,monospace;direction:ltr;font-size:12px">' + escHtml(entry.card) + '</td>',
+          '<td><span class="badge ' + (entry.success ? 'badge-success' : 'badge-danger') + '">' + (entry.success ? '✅' : '❌') + '</span></td>',
+          '<td style="font-size:11px;color:' + (entry.success ? 'var(--success)' : 'var(--text2)') + ';max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escAttr(msg) + '">' + escHtml(msg) + '</td>',
+          '<td style="font-size:11px">' + entry.time + '</td>',
+          '<td class="raw-cell" style="display:none;font-size:10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escAttr(rawTitle) + '">' + (hasRaw ? escHtml(raw.body.slice(0,200)) : '-') + '</td>',
+          '<td>' + (entry.success
+            ? '<button class="btn-sm copy-btn" onclick="copyCard(\'' + entry.card + '\')">📋</button>'
+            : (hasRaw
+              ? '<button class="btn-sm" onclick="showRawModal(\'' + rawId + '\')" title="عرض الرد الخام">📄</button>'
+              : '-')) + '</td>'
+        ].join('');
+      }
+      tbody.appendChild(tr);
+      document.getElementById('resultsCount').textContent = tbody.children.length + ' كرت';
+      document.getElementById('emptyResults').style.display = 'none';
+    }
+
+    function escHtml(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function escAttr(s) { if (!s) return ''; return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    function showRawModal(id) {
+      const raw = rawModalData[id];
+      if (!raw) return;
+      const body = raw.body || '(فارغ)';
+      const isJson = raw.contentType && raw.contentType.includes('json');
+      const preview = isJson ? syntaxHighlight(body) : '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;direction:ltr;text-align:left;max-height:400px;overflow:auto;background:#111;padding:10px;border-radius:6px">' + escHtml(body) + '</pre>';
+      const html = [
+        '<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center" onclick="closeRawModal(event)">',
+        '<div style="background:#1a1a2e;border-radius:12px;padding:20px;max-width:700px;width:90%;max-height:80vh;overflow:auto" onclick="event.stopPropagation()">',
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">',
+        '<span style="font-weight:600">📄 الرد الخام - HTTP ' + raw.status + '</span>',
+        '<button onclick="closeRawModal()" style="background:none;border:none;color:#888;font-size:20px;cursor:pointer">✕</button>',
+        '</div>',
+        '<div style="font-size:11px;color:var(--text2);margin-bottom:8px">Type: ' + escHtml(raw.contentType || 'N/A') + '</div>',
+        '<div style="font-size:11px;color:var(--text2);margin-bottom:12px">Length: ' + body.length + ' حرف</div>',
+        preview,
+        '</div></div>'
+      ].join('');
+      const el = document.createElement('div');
+      el.id = 'rawModal';
+      el.innerHTML = html;
+      document.body.appendChild(el);
+    }
+
+    function closeRawModal(e) {
+      const el = document.getElementById('rawModal');
+      if (el) el.remove();
+    }
+
+    function syntaxHighlight(json) {
+      try {
+        const obj = typeof json === 'string' ? JSON.parse(json) : json;
+        return '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;direction:ltr;text-align:left;max-height:400px;overflow:auto;background:#111;padding:10px;border-radius:6px">' + syntaxHighlightJson(JSON.stringify(obj, null, 2)) + '</pre>';
+      } catch(e) {
+        return '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;direction:ltr;text-align:left;max-height:400px;overflow:auto;background:#111;padding:10px;border-radius:6px">' + escHtml(json) + '</pre>';
+      }
+    }
+
+    function syntaxHighlightJson(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"([^"]+)":/g,'<span style="color:#9cdcfe">"$1"</span>:')
+        .replace(/"([^"]*)"(?=\s*[,}\]])/g,'<span style="color:#ce9178">"$1"</span>')
+        .replace(/\b(true|false)\b/g,'<span style="color:#569cd6">$1</span>')
+        .replace(/\b(null)\b/g,'<span style="color:#569cd6">$1</span>')
+        .replace(/\b(\d+\.?\d*)\b/g,'<span style="color:#b5cea8">$1</span>');
+    }
+
+    function addLog(type, text) {
+      const log = document.getElementById('logArea');
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function copyCard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('📋 تم النسخ!', `تم نسخ الكود: ${text}`);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('📋 تم النسخ!', `تم نسخ الكود: ${text}`);
+      });
+    }
+
+    function showToast(title, sub, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${isError ? 'error' : ''}`;
+      toast.innerHTML = `<div class="toast-title">${title}</div>${sub ? `<div class="toast-sub">${sub}</div>` : ''}`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'fadeOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function renderSavedCards(cards) {
+      const container = document.getElementById('savedCardsContainer');
+      if (!cards || cards.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="icon">💾</div><p>لا توجد كروت محفوظة بعد</p></div>`;
+        return;
+      }
+      let html = '<div class="saved-list">';
+      cards.forEach((c, i) => {
+        const time = new Date(c.savedAt).toLocaleString('ar-SA');
+        html += `<div class="saved-chip">
+          <span>${c.card}</span>
+          <span style="color:var(--text2);font-size:10px">${time}</span>
+          <span class="del" onclick="deleteSaved(${i})" title="حذف">✕</span>
+        </div>`;
+      });
+      html += '</div>';
+      html += `<p style="margin-top:12px;font-size:13px;color:var(--text2)">إجمالي الكروت المحفوظة: ${cards.length}</p>`;
+      container.innerHTML = html;
+    }
+
+    function deleteSaved(index) {
+      socket.emit('delete-saved-card', { index });
+    }
+
+    function refreshSaved() {
+      socket.emit('get-saved-cards');
+      showToast('🔄 تم التحديث');
+    }
+
+    function exportSaved() {
+      socket.emit('get-saved-cards');
+      socket.once('saved-cards', (cards) => {
+        if (!cards || cards.length === 0) {
+          showToast('⚠️ لا توجد كروت', 'لا يوجد كروت محفوظة للتصدير', true);
+          return;
+        }
+        const text = cards.map(c => c.card).join('\n');
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `network-cards-${Date.now()}.txt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('📥 تم التصدير', `تم تصدير ${cards.length} كرت`);
+      });
+    }
+
+    function copyAllSaved() {
+      socket.emit('get-saved-cards');
+      socket.once('saved-cards', (cards) => {
+        if (!cards || cards.length === 0) {
+          showToast('⚠️ لا توجد كروت', 'لا يوجد كروت محفوظة للنسخ', true);
+          return;
+        }
+        const text = cards.map(c => c.card).join('\n');
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📋 تم نسخ الكل', `تم نسخ ${cards.length} كرت`);
+        });
+      });
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'saved') {
+          socket.emit('get-saved-cards');
+        }
+      });
+    });
+
+    // Toggle custom delay input
+    document.getElementById('delaySelect').addEventListener('change', function() {
+      document.getElementById('customDelayGroup').style.display = this.value === 'custom' ? '' : 'none';
+    });
+
+    // Toggle field visibility based on cardAs selection
+    document.querySelectorAll('input[name="cardAs"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const val = document.querySelector('input[name="cardAs"]:checked').value;
+        document.getElementById('usernameGroup').style.display = (val === 'password') ? 'none' : '';
+        document.getElementById('passwordGroup').style.display = (val === 'username') ? 'none' : '';
+        document.getElementById('defaultUsernameGroup').style.display = (val === 'password') ? '' : 'none';
+      });
+    });
+
+    // ========== Dev Tools ==========
+    let devHistory = [];
+    let devLastRawBody = '';
+
+    function toggleDevAdvanced() {
+      const body = document.getElementById('devAdvancedBody');
+      const arrow = document.getElementById('devAdvancedArrow');
+      body.classList.toggle('open');
+      arrow.textContent = body.classList.contains('open') ? '▴' : '▾';
+    }
+
+    function updateDevUrlPreview() {
+      const card = document.getElementById('devCard').value.trim();
+      const url = document.getElementById('loginUrl').value.trim();
+      const extraParams = document.getElementById('extraParams').value.trim();
+      const usernameField = document.getElementById('usernameField').value.trim();
+      const passwordField = document.getElementById('passwordField').value.trim();
+      const cardAs = document.querySelector('input[name="cardAs"]:checked').value;
+      const defaultUsername = document.getElementById('defaultUsername') ? document.getElementById('defaultUsername').value.trim() : '';
+
+      if (!url || !card) { document.getElementById('devUrlText').textContent = '...'; document.getElementById('devParamsText').textContent = ''; return; }
+
+      const params = new URLSearchParams();
+      if (cardAs === 'both' || cardAs === 'username') {
+        params.append(usernameField || 'username', card);
+        if (passwordField) params.append(passwordField, '');
+      }
+      if (cardAs === 'password') {
+        if (usernameField) params.append(usernameField, defaultUsername || '');
+        params.append(passwordField || 'password', card);
+      }
+      if (cardAs === 'both') {
+        params.append(usernameField || 'username', card);
+        params.append(passwordField || 'password', card);
+      }
+      if (extraParams) {
+        extraParams.split('&').filter(Boolean).forEach(pair => {
+          const [k, v] = pair.split('=');
+          if (k && !params.has(k)) params.append(k, v || '');
+        });
+      }
+
+      const fullUrl = url + (url.includes('?') ? '&' : '?') + params.toString();
+      document.getElementById('devUrlText').textContent = fullUrl;
+
+      const paramParts = [];
+      params.forEach((v, k) => paramParts.push(escHtml(k) + '=' + escHtml(v)));
+      document.getElementById('devParamsText').innerHTML = paramParts.join(' <span style="color:var(--text2)">|</span> ');
+    }
+
+    // Real-time URL preview
+    ['devCard','loginUrl','extraParams','usernameField','passwordField'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateDevUrlPreview);
+    });
+    document.querySelectorAll('input[name="cardAs"]').forEach(r => r.addEventListener('change', updateDevUrlPreview));
+
+    function sendManualTest() {
+      const card = document.getElementById('devCard').value.trim();
+      const url = document.getElementById('loginUrl').value.trim();
+      const usernameField = document.getElementById('usernameField').value.trim();
+      const passwordField = document.getElementById('passwordField').value.trim();
+      const cardAs = document.querySelector('input[name="cardAs"]:checked').value;
+      const extraParams = document.getElementById('extraParams').value.trim();
+      const useGetMethod = document.querySelector('input[name="methodType"]:checked').value === 'get';
+      const followRedirects = document.getElementById('devFollowRedirect').value === 'true';
+      const timeout = parseInt(document.getElementById('devTimeout').value) || 15000;
+      const customHeaders = document.getElementById('devHeaders').value.trim();
+      const successText = document.getElementById('successText').value.trim();
+
+      if (!card || !url) { showToast('⚠️ خطأ', 'يرجى إدخال رقم الكرت ورابط الدخول', true); return; }
+
+      const btn = document.getElementById('devSendBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      // Show pending state
+      document.getElementById('devResponsePanel').style.display = 'block';
+      document.getElementById('devRespResult').textContent = '⏳ جاري الاختبار...';
+      document.getElementById('devRespResult').style.color = 'var(--warning)';
+      document.getElementById('devRawBody').textContent = 'جاري الانتظار...';
+
+      socket.emit('manual-test', { card, url, usernameField, passwordField, cardAs, extraParams, useGetMethod, followRedirects, timeout, customHeaders, successText });
+    }
+
+    socket.on('manual-test-result', (data) => {
+      const btn = document.getElementById('devSendBtn');
+      btn.disabled = false;
+      btn.innerHTML = '▶ إرسال';
+
+      const panel = document.getElementById('devResponsePanel');
+      panel.style.display = 'block';
+
+      // Summary
+      const isSuccess = data.analysis && data.analysis.success;
+      const resultEl = document.getElementById('devRespResult');
+      if (data.error) {
+        resultEl.textContent = '❌ خطأ: ' + (data.error.message || data.error.code || 'غير معروف');
+        resultEl.style.color = 'var(--danger)';
+      } else if (isSuccess) {
+        resultEl.textContent = '✅ نجاح - ' + (data.analysis.message || '');
+        resultEl.style.color = 'var(--success)';
+      } else {
+        resultEl.textContent = '❌ فشل - ' + (data.analysis ? (data.analysis.message || '') : 'لا يوجد تحليل');
+        resultEl.style.color = 'var(--danger)';
+      }
+
+      document.getElementById('devRespStatus').textContent = data.status || '-';
+      document.getElementById('devRespTime').textContent = data.elapsed + 'ms';
+      document.getElementById('devRespSize').textContent = data.contentLength + ' B';
+      document.getElementById('devRespType').textContent = data.contentType ? data.contentType.split(';')[0] : '-';
+
+      // Raw Body
+      devLastRawBody = data.rawBody || '';
+      const rawEl = document.getElementById('devRawBody');
+      const isJson = data.contentType && data.contentType.includes('json');
+      if (isJson) {
+        rawEl.innerHTML = syntaxHighlight(devLastRawBody);
+      } else {
+        rawEl.textContent = devLastRawBody || '(فارغ)';
+      }
+      document.getElementById('devRawInfo').textContent = (devLastRawBody.length) + ' حرف';
+
+      // Analysis
+      const analysisEl = document.getElementById('devAnalysisBody');
+      if (data.analysis) {
+        let html = '<div style="background:#0a0a1a;border-radius:6px;padding:10px">';
+        html += '<div style="margin-bottom:8px"><strong>نوع التحليل:</strong> ' + (data.analysis.type === 'json' ? 'JSON' : 'HTML') + '</div>';
+        html += '<div style="margin-bottom:8px"><strong>النتيجة:</strong> ' + (data.analysis.success ? '✅ نجاح' : '❌ فشل') + '</div>';
+        html += '<div style="margin-bottom:8px"><strong>الرسالة:</strong> ' + escHtml(data.analysis.message || '-') + '</div>';
+        if (data.analysis.data) {
+          html += '<div style="margin-top:8px"><strong>بيانات JSON المستخلصة:</strong></div>';
+          html += '<pre style="background:#111;border-radius:4px;padding:8px;font-size:10px;direction:ltr;text-align:left;margin-top:4px">' + syntaxHighlightJson(JSON.stringify(data.analysis.data, null, 2)) + '</pre>';
+        }
+        html += '</div>';
+        analysisEl.innerHTML = html;
+      } else {
+        analysisEl.innerHTML = '<div style="color:var(--text2)">لا يوجد تحليل متاح</div>';
+      }
+
+      // Headers
+      const headersEl = document.getElementById('devRespHeaders');
+      if (data.responseHeaders && data.responseHeaders.length > 0) {
+        headersEl.innerHTML = data.responseHeaders.map(h =>
+          '<div class="hrow"><span class="hkey">' + escHtml(h.key) + '</span><span class="hval">' + escHtml(h.value) + '</span></div>'
+        ).join('');
+      } else {
+        headersEl.innerHTML = '<div style="color:var(--text2);font-size:11px">لا توجد هيدرز</div>';
+      }
+      document.getElementById('devRedirectUrl').textContent = data.redirectUrl || '(لا يوجد)';
+
+      // URL Details
+      const urlDetailsEl = document.getElementById('devUrlDetails');
+      urlDetailsEl.innerHTML = [
+        '<div><strong>الرابط الكامل:</strong></div>',
+        '<div style="color:var(--primary);word-break:break-all;font-size:11px;direction:ltr;text-align:left;font-family:Courier New,monospace;background:#0a0a1a;padding:6px;border-radius:4px;margin:4px 0 8px">' + escHtml(data.fullUrl || '') + '</div>'
+      ].join('');
+
+      if (data.config) {
+        urlDetailsEl.innerHTML += '<div style="margin-top:8px"><strong>إعدادات الطلب:</strong></div>';
+        urlDetailsEl.innerHTML += '<table style="font-size:11px;width:100%">';
+        const cfg = data.config;
+        const rows = [
+          ['Method', cfg.useGetMethod ? 'GET' : 'POST'],
+          ['Follow Redirects', cfg.followRedirects ? 'نعم' : 'لا'],
+          ['Timeout', cfg.timeout + 'ms'],
+          ['Card As', cfg.cardAs],
+          ['Extra Params', cfg.extraParams || '(لا يوجد)'],
+          ['Default Username', cfg.defaultUsername || '(لا يوجد)']
+        ];
+        rows.forEach(r => {
+          urlDetailsEl.innerHTML += '<tr><td style="padding:2px 6px;color:var(--text2);width:120px">' + r[0] + '</td><td style="padding:2px 6px">' + escHtml(r[1]) + '</td></tr>';
+        });
+        urlDetailsEl.innerHTML += '</table>';
+      }
+
+      // Switch to raw tab
+      document.querySelectorAll('.resp-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.resp-tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('.resp-tab').classList.add('active');
+      document.getElementById('devTabRaw').classList.add('active');
+
+      // Add to history
+      const entry = {
+        card: data.card, status: data.status || 0,
+        success: data.analysis ? data.analysis.success : false,
+        message: data.analysis ? (data.analysis.message || '') : (data.error ? data.error.message : ''),
+        elapsed: data.elapsed,
+        timestamp: new Date().toLocaleTimeString('ar-SA'),
+        rawData: data
+      };
+      devHistory.unshift(entry);
+      renderDevHistory();
+    });
+
+    function renderDevHistory() {
+      const tbody = document.getElementById('devHistoryBody');
+      const empty = document.getElementById('devHistoryEmpty');
+      if (devHistory.length === 0) {
+        tbody.innerHTML = ''; empty.style.display = '';
+        return;
+      }
+      empty.style.display = 'none';
+      tbody.innerHTML = devHistory.map((e, i) => {
+        const cls = e.success ? 'badge-success' : 'badge-danger';
+        const icon = e.success ? '✅' : '❌';
+        return '<tr>' +
+          '<td style="font-size:11px">' + (i + 1) + '</td>' +
+          '<td style="font-family:Courier New,monospace;font-size:12px;direction:ltr">' + escHtml(e.card) + '</td>' +
+          '<td><span class="badge ' + cls + '">' + icon + '</span></td>' +
+          '<td style="font-size:11px">' + (e.status || '-') + '</td>' +
+          '<td style="font-size:11px;color:var(--text2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(e.message).substring(0, 50) + '</td>' +
+          '<td style="font-size:11px">' + (e.elapsed || '-') + 'ms</td>' +
+          '<td><button class="btn-sm" onclick="showDevHistory(' + i + ')" style="font-size:10px">📄</button></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function showDevHistory(idx) {
+      const entry = devHistory[idx];
+      if (!entry || !entry.rawData) return;
+      // Re-populate the inspector with this entry's data
+      const data = entry.rawData;
+      document.getElementById('devResponsePanel').style.display = 'block';
+      const isSuccess = data.analysis && data.analysis.success;
+      const resultEl = document.getElementById('devRespResult');
+      if (data.error) {
+        resultEl.textContent = '❌ خطأ: ' + (data.error.message || data.error.code || '');
+        resultEl.style.color = 'var(--danger)';
+      } else if (isSuccess) {
+        resultEl.textContent = '✅ نجاح - ' + (data.analysis.message || '');
+        resultEl.style.color = 'var(--success)';
+      } else {
+        resultEl.textContent = '❌ فشل - ' + (data.analysis ? data.analysis.message : '');
+        resultEl.style.color = 'var(--danger)';
+      }
+      document.getElementById('devRespStatus').textContent = data.status || '-';
+      document.getElementById('devRespTime').textContent = data.elapsed + 'ms';
+      document.getElementById('devRespSize').textContent = data.contentLength + ' B';
+      document.getElementById('devRespType').textContent = data.contentType ? data.contentType.split(';')[0] : '-';
+
+      devLastRawBody = data.rawBody || '';
+      const rawEl = document.getElementById('devRawBody');
+      if (data.contentType && data.contentType.includes('json')) {
+        rawEl.innerHTML = syntaxHighlight(devLastRawBody);
+      } else {
+        rawEl.textContent = devLastRawBody || '(فارغ)';
+      }
+      document.getElementById('devRawInfo').textContent = devLastRawBody.length + ' حرف';
+
+      const analysisEl = document.getElementById('devAnalysisBody');
+      if (data.analysis) {
+        let html = '<div style="background:#0a0a1a;border-radius:6px;padding:10px">';
+        html += '<div style="margin-bottom:8px"><strong>نوع التحليل:</strong> ' + (data.analysis.type === 'json' ? 'JSON' : 'HTML') + '</div>';
+        html += '<div style="margin-bottom:8px"><strong>النتيجة:</strong> ' + (data.analysis.success ? '✅ نجاح' : '❌ فشل') + '</div>';
+        html += '<div><strong>الرسالة:</strong> ' + escHtml(data.analysis.message || '-') + '</div>';
+        if (data.analysis.data) {
+          html += '<div style="margin-top:8px"><strong>JSON:</strong></div>';
+          html += '<pre style="background:#111;border-radius:4px;padding:8px;font-size:10px;direction:ltr;text-align:left;margin-top:4px">' + syntaxHighlightJson(JSON.stringify(data.analysis.data, null, 2)) + '</pre>';
+        }
+        html += '</div>';
+        analysisEl.innerHTML = html;
+      } else {
+        analysisEl.innerHTML = '<div style="color:var(--text2)">لا يوجد تحليل</div>';
+      }
+
+      document.getElementById('devRespHeaders').innerHTML = (data.responseHeaders || []).map(h =>
+        '<div class="hrow"><span class="hkey">' + escHtml(h.key) + '</span><span class="hval">' + escHtml(h.value) + '</span></div>'
+      ).join('');
+      document.getElementById('devRedirectUrl').textContent = data.redirectUrl || '(لا يوجد)';
+      document.getElementById('devUrlDetails').innerHTML = '<div style="color:var(--primary);word-break:break-all;font-size:11px;direction:ltr;text-align:left">' + escHtml(data.fullUrl || '') + '</div>';
+
+      document.querySelectorAll('.resp-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.resp-tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('.resp-tab').classList.add('active');
+      document.getElementById('devTabRaw').classList.add('active');
+    }
+
+    function clearDevHistory() {
+      devHistory = [];
+      renderDevHistory();
+    }
+
+    function copyDevRaw() {
+      if (!devLastRawBody) return;
+      navigator.clipboard.writeText(devLastRawBody).then(() => showToast('📋 تم النسخ'));
+    }
+
+    function downloadDevRaw() {
+      if (!devLastRawBody) return;
+      const blob = new Blob([devLastRawBody], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'response-' + Date.now() + '.txt';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function switchRespTab(btn, tabId) {
+      document.querySelectorAll('.resp-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.resp-tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('devTab' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
+    }
+
+    function previewCards() {
+      const algo = document.getElementById('devAlgoSelect').value;
+      const start = document.getElementById('devAlgoStart').value.trim();
+      const count = 20;
+      const digits = document.getElementById('cardDigits').value || '10';
+      const previewEl = document.getElementById('devCardPreview');
+      const countEl = document.getElementById('devAlgoCount');
+
+      socket.emit('preview-cards', { algorithm: algo, start, count, digits });
+      socket.once('preview-cards-result', (data) => {
+        if (!data.cards || data.cards.length === 0) {
+          previewEl.innerHTML = '<div style="color:var(--text2);font-size:12px">⚠️ لا يمكن توليد أرقام بهذه الإعدادات</div>';
+          countEl.textContent = '0 كرت';
+          return;
+        }
+        previewEl.innerHTML = data.cards.map(c => '<span class="pcard">' + escHtml(c) + '</span>').join('');
+        countEl.textContent = 'عرض أول ' + data.cards.length + ' كرت من ' + data.total + ' - الخوارزمية: ' + (data.algoName || algo);
+      });
+    }
+
+    // Auto preview on tab switch
+    document.querySelector('[data-tab="dev"]').addEventListener('click', () => {
+      setTimeout(previewCards, 100);
+    });
+
+    // Auto-update URL preview
+    setTimeout(updateDevUrlPreview, 500);
+
+    // Auto-detect on URL blur
+    document.getElementById('loginUrl').addEventListener('blur', () => {
+      const url = document.getElementById('loginUrl').value.trim();
+      if (url && url.startsWith('http')) {
+        document.getElementById('detectStatus').innerHTML = '🔄 جاري الكشف التلقائي...';
+        socket.emit('detect-form', { url });
+      }
+    });
+
+    // Load saved cards on page load
+    socket.on('connect', () => {
+      socket.emit('get-saved-cards');
+    });
+  </script>
+</body>
+</html>
